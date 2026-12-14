@@ -211,9 +211,11 @@
   .ghost{flex:0 0 100px !important;border:1px solid var(--line);color:var(--danger);background:transparent}
   .ghost.hide{display:none}
   .meta{font-size:12px;color:var(--muted);margin-top:3px;font-weight:600}
+  .webnote{margin:10px 0 0;font-size:13px;line-height:1.7;color:var(--muted)}
+  .webnote b{color:var(--ink)}
 </style>
 </head>
-<body>
+<body data-web>
 
 <div class="top">
   <h1><span class="hico">🧊</span>우리 집 냉장고</h1>
@@ -249,6 +251,12 @@
 <div class="cards" id="cards" style="display:none"></div>
 
 <button class="fab" id="addBtn">+ 재료 담기</button>
+
+<div class="sheet" id="webSheet">
+  <div class="sheet-top"><h3>냉털 메뉴는 Pickle 앱에서</h3><button class="x" id="wClose">✕</button></div>
+  <p class="webnote">홈 화면 앱에서는 이 버튼이 열리지 않아요. <b>Pickle 앱의 냉장고 탭</b>에서 누르면 제가 지금 있는 재료로 메뉴를 골라 드려요.<br>아래로 재료 목록을 복사해 채팅에 붙여넣어도 돼요.</p>
+  <div class="acts"><button class="primary" id="wCopy">재료 목록 복사</button></div>
+</div>
 
 <div class="scrim" id="scrim"></div>
 
@@ -649,13 +657,36 @@ function closeSheets(){
   $('scrim').classList.remove('on');
   $('itemSheet').classList.remove('on');
   $('addSheet').classList.remove('on');
+  $('webSheet').classList.remove('on');
 }
 $('scrim').onclick = closeSheets;
 $('iClose').onclick = closeSheets;
 $('aClose').onclick = closeSheets;
 
 /* ---------- suggest ---------- */
-$('recoLink').addEventListener('click', function(){
+function isWeb(){ return document.body.hasAttribute('data-web'); }
+function ingredientLine(){
+  return ITEMS.map(function(it){
+    return it.icon + ' ' + it.name + ' ' + (it.qty || 1) + (it.unit || '개') + (it.exp ? ' (유통기한 ' + it.exp + ')' : '');
+  }).join(', ');
+}
+$('wClose').onclick = closeSheets;
+$('wCopy').onclick = function(){
+  const btn = this;
+  const text = ITEMS.length ? ('냉장고에 있는 재료: ' + ingredientLine()) : '냉장고가 비어 있어요';
+  const done = function(){ btn.textContent = '복사했어요 ✓'; };
+  try {
+    navigator.clipboard.writeText(text).then(done, done);
+  } catch(e){ done(); }
+  setTimeout(function(){ btn.textContent = '재료 목록 복사'; }, 1800);
+};
+
+$('recoLink').addEventListener('click', function(e){
+  if (isWeb()){
+    e.preventDefault();
+    openSheet('webSheet');
+    return;
+  }
   const snap = ITEMS.map(function(it){
     return {
       name: it.name,

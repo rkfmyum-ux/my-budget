@@ -7,7 +7,7 @@
 <title>나만의 가계부</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="나만의 가계부">
+<meta name="apple-mobile-web-app-title" content="가계부">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -150,6 +150,7 @@
   .amt{display:block;margin-top:7px;font-family:var(--mono);font-size:15px;font-weight:700;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .amt.zero{color:var(--muted);font-weight:500}
   .amt.plus{color:var(--pine)}
+  .prev{display:block;margin-top:3px;font-size:10.5px;font-family:var(--mono);color:var(--muted);opacity:.62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .addcat{border-style:dashed;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:700;min-height:74px}
   .addcat .ic{font-size:15px}
 
@@ -362,6 +363,14 @@ function period(){
   };
 }
 function inP(d){ const p = period(); return d >= p.start && d <= p.end; }
+function prevPeriod(){
+  const y = cur.m === 1 ? cur.y - 1 : cur.y;
+  const m = cur.m === 1 ? 12 : cur.m - 1;
+  const sy = m === 1 ? y - 1 : y;
+  const sm = m === 1 ? 12 : m - 1;
+  return { start: sy + '-' + pad(sm) + '-25', end: y + '-' + pad(m) + '-24' };
+}
+function inPrev(d){ const p = prevPeriod(); return d >= p.start && d <= p.end; }
 function matchBank(t){ return !bankFilter || t.card === bankFilter; }
 
 /* ---------- storage ---------- */
@@ -440,11 +449,19 @@ function render(){
       else if (cat.kind === 'xfer') { if (t.type === 'xfer') s += t.amount; }
       else { if (t.type === 'exp') s += t.amount; }
     });
+    let sPrev = 0;
+    TXS.forEach(t => {
+      if (!inPrev(t.date) || t.cat !== cat.name || !matchBank(t)) return;
+      if (cat.kind === 'inc') { if (t.type === 'inc') sPrev += t.amount; }
+      else if (cat.kind === 'xfer') { if (t.type === 'xfer') sPrev += t.amount; }
+      else { if (t.type === 'exp') sPrev += t.amount; }
+    });
     const b = document.createElement('button');
     b.className = 'cat' + (filter === cat.name ? ' sel' : '') + (manage ? ' manage' : '');
     const amtClass = s === 0 ? 'amt zero' : (cat.kind === 'inc' ? 'amt plus' : 'amt');
     b.innerHTML = '<span class="cat-top"><span class="ic">' + cat.icon + '</span><span class="nm"></span></span>'
-      + '<span class="' + amtClass + '">' + (cat.kind === 'inc' && s > 0 ? '+' : '') + fmt(s) + '</span>';
+      + '<span class="' + amtClass + '">' + (cat.kind === 'inc' && s > 0 ? '+' : '') + fmt(s) + '</span>'
+      + (sPrev > 0 ? '<span class="prev">지난달 ' + fmt(sPrev) + '</span>' : '');
     b.querySelector('.nm').textContent = cat.name;
     attachCat(b, cat);
     grid.appendChild(b);

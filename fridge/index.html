@@ -17,15 +17,23 @@
   :root{
     --bg:#EFF4F5; --card:#FFFFFF; --ink:#15222B; --muted:#7C8F9A; --line:#E1EAEC;
     --accent:#1B8CA4; --soft:#E4F2F5; --warn:#C9772A; --warnbg:#FDF1E2; --danger:#C24C3B; --dangerbg:#FBEBE8;
+    --snow:rgba(255,255,255,.85); --xmas:#B7393D; --xmas2:#2C7A5B; --gold:#C9A23F;
     --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace;
   }
   @media (prefers-color-scheme: dark){
     :root{ --bg:#0F1416; --card:#182024; --ink:#EAF2F4; --muted:#8CA0A9; --line:#253136;
-      --accent:#5FC2D8; --soft:#152A31; --warn:#E2A35F; --warnbg:#2A2115; --danger:#EA8574; --dangerbg:#2C1A17; }
+      --accent:#5FC2D8; --soft:#152A31; --warn:#E2A35F; --warnbg:#2A2115; --danger:#EA8574; --dangerbg:#2C1A17;
+      --snow:rgba(255,255,255,.16); --xmas:#E08B8E; --xmas2:#6FBF9E; --gold:#D9B65E; }
   }
   html,body{margin:0;padding:0}
   body{
-    background:var(--bg);color:var(--ink);
+    color:var(--ink);
+    background:
+      radial-gradient(120% 60% at 50% -10%, rgba(215,60,60,.10), transparent 60%),
+      radial-gradient(90% 50% at 100% 6%, rgba(201,162,60,.16), transparent 62%),
+      radial-gradient(80% 46% at 0% 22%, rgba(40,140,110,.10), transparent 62%),
+      var(--bg);
+    background-attachment:fixed;
     font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;
     font-size:15px;line-height:1.45;padding:14px 16px calc(108px + env(safe-area-inset-bottom));
     -webkit-font-smoothing:antialiased;
@@ -33,6 +41,14 @@
   html[data-wide] body{max-width:620px;margin:0 auto}
   button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
   h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.03em}
+  h1:before{content:"🎄 "}
+  body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:radial-gradient(var(--snow) 1.4px, transparent 1.8px);
+    background-size:62px 62px;opacity:.5}
+  body>*{position:relative;z-index:1}
+  .garland{margin:10px 0 0;height:6px;border-radius:99px;
+    background:repeating-linear-gradient(90deg, var(--xmas) 0 6px, var(--gold) 6px 12px, var(--xmas2) 12px 18px);
+    opacity:.55}
   .sub{font-size:12px;color:var(--muted);margin-top:2px}
   .top{padding:4px 2px 0}
 
@@ -147,6 +163,8 @@
 </div>
 
 <img class="hero" src="mascot.png" alt="냉장고 캐릭터">
+
+<div class="garland"></div>
 
 <div class="views">
   <button id="vOverview" class="on">한눈에 보기</button>

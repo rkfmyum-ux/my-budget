@@ -56,16 +56,17 @@
   h1 .hico{font-size:22px}
   .sub{font-size:12px;color:var(--muted);margin-top:5px;font-weight:600}
 
-  .door{position:relative;margin:16px auto 0;max-width:268px;padding:11px;border-radius:26px;
+  .door{position:relative;margin:16px auto 0;max-width:420px;padding:9px;border-radius:28px;
     background:linear-gradient(158deg,#FFFDF9,#F4EDE2);
     border:1px solid #F0E7DA;
-    box-shadow:0 20px 42px rgba(90,78,58,.16), inset 0 1px 0 #fff}
-  .door img{display:block;width:100%;border-radius:17px}
-  .door:after{content:"";position:absolute;right:5px;top:34px;bottom:34px;width:6px;border-radius:99px;
-    background:linear-gradient(180deg,#E2D6C6,#BCAE9B);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+    box-shadow:0 22px 44px rgba(90,78,58,.18), inset 0 1px 0 #fff}
+  .door img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:60% 50%;border-radius:21px}
+  .door .cap{position:absolute;left:20px;bottom:20px;right:20px;display:flex;align-items:center;gap:6px;
+    font-size:11.5px;font-weight:800;color:#5B4A38;background:rgba(255,252,246,.86);backdrop-filter:blur(6px);
+    padding:7px 12px;border-radius:99px;width:fit-content;box-shadow:0 6px 14px rgba(60,45,25,.14)}
   @media (prefers-color-scheme: dark){
     .door{background:linear-gradient(158deg,#242620,#1B1D19);border-color:#2E322B;box-shadow:0 18px 36px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05)}
-    .door:after{background:linear-gradient(180deg,#3A3E36,#2A2D26)}
+    .door .cap{background:rgba(30,30,26,.82);color:#EFE7D8}
   }
 
   .garland{margin:14px 4px 0;height:5px;border-radius:99px;
@@ -214,7 +215,7 @@
   <div class="sub" id="sub">재료를 한눈에, 유통기한은 잊지 않게</div>
 </div>
 
-<div class="door"><img src="mascot.png" alt="냉장고 캐릭터"></div>
+<div class="door"><img src="hero.jpg" alt="아늑한 거실과 냉장고"><span class="cap">🍃 오늘 냉장고엔 뭐가 있을까요</span></div>
 
 <div class="garland"></div>
 

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>피클 비서실</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="비서실">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#F2EEE7; --card:#FFFFFF; --ink:#1E1B16; --muted:#8D8678; --line:#E7E0D3;
+    --accent:#6A5ACD; --soft:#EFEBFA; --ok:#2F7D5E; --wait:#B4762A; --waitbg:#FBF1E1;
+    --pink:#FBE9E6;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#141210; --card:#1E1B18; --ink:#F1EDE4; --muted:#9A9385; --line:#302B24;
+      --accent:#A99BF5; --soft:#241F35; --ok:#6FC79E; --wait:#E0AE6B; --waitbg:#2A2116;
+      --pink:#2A1F1C; }
+  }
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;
+    font-size:15px;line-height:1.45;padding:14px 16px calc(36px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+  html[data-wide] body{max-width:620px;margin:0 auto}
+
+  .top{display:flex;align-items:center;gap:8px;padding:2px 2px 10px}
+  .brand{font-size:19px;font-weight:800;letter-spacing:-.03em;flex:1;display:flex;align-items:center;gap:7px}
+  .brand span.ic{font-size:18px}
+  .when{font-size:11px;font-weight:700;color:var(--muted);font-family:'JetBrains Mono',ui-monospace,monospace;white-space:nowrap}
+
+  .roomcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px 12px 0;overflow:hidden}
+  .say{
+    background:var(--pink);border-radius:13px;padding:10px 12px;font-size:12.5px;line-height:1.55;
+    color:var(--ink);margin-bottom:6px;
+  }
+  .say b{font-weight:800}
+  .room{display:block;width:100%;height:auto;border-radius:14px}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:11px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 4px 8px;text-align:center}
+  .stat .si{font-size:14px;display:block;line-height:1.2}
+  .stat .sv{display:block;font-size:13px;font-weight:800;margin-top:2px;letter-spacing:-.02em}
+  .stat .sl{display:block;font-size:9.5px;color:var(--muted);margin-top:1px;font-weight:700}
+
+  .sec{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .sec-h{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:13px 15px}
+  .sec-h .si{font-size:16px}
+  .sec-h b{font-size:13.5px;font-weight:800;letter-spacing:-.01em;flex:1}
+  .sec-h .cnt{font-size:11px;font-weight:700;color:var(--muted);font-family:'JetBrains Mono',ui-monospace,monospace}
+  .sec-h .cv{font-size:11px;color:var(--muted);transition:transform .18s ease;margin-left:2px}
+  .sec.closed .cv{transform:rotate(-90deg)}
+  .sec.closed .items{display:none}
+  .it{padding:11px 15px 12px;border-top:1px solid var(--line)}
+  .it-top{display:flex;align-items:baseline;gap:8px}
+  .it-t{font-size:13.5px;font-weight:700;flex:1;min-width:0;letter-spacing:-.01em}
+  .tag{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px;flex-shrink:0;font-family:'JetBrains Mono',ui-monospace,monospace}
+  .tag.ok{color:var(--ok);background:color-mix(in srgb, var(--ok) 12%, transparent)}
+  .tag.wait{color:var(--wait);background:var(--waitbg)}
+  .tag.soon{color:var(--accent);background:var(--soft)}
+  .it-d{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+
+  .foot{text-align:center;font-size:11.5px;color:var(--muted);margin-top:16px;line-height:1.7}
+  .foot b{color:var(--ink);font-weight:700}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brand"><span class="ic">🗂️</span>피클 비서실</div>
+  <div class="when" id="when"></div>
+</div>
+
+<div class="roomcard">
+  <div class="say" id="say"></div>
+  <img class="room" src="room.png" alt="크리스마스로 꾸민 비서실 책상">
+</div>
+
+<div class="stats" id="stats"></div>
+
+<main id="board"></main>
+
+<div class="foot" id="foot"></div>
+
+<script>
+const DEFAULT_BOARD = {
+  updated: '2026-12-14 18:55',
+  say: '윤선님, 밀려 있던 게시물 4건까지 다 올렸어요! 오늘 남은 건 사장님 손이 필요한 선택뿐이에요 🎄',
+  stats: [
+    { i:'✅', v:'4', l:'오늘 완료' },
+    { i:'⏳', v:'4', l:'결정 대기' },
+    { i:'⏰', v:'2', l:'예약 중' },
+    { i:'💸', v:'3', l:'구독 유지' }
+  ],
+  note: '매일 아침 7시 40분에 알아서 최신으로 바뀌어요.',
+  sections: [
+    { icon:'⚡', title:'지금 돌아가는 것', open:true, items:[
+      { t:'매일 07:30 콘텐츠 루틴', d:'블로그 1,200~1,500자 + 스레드 순수 후기로 매일 초안 준비', tag:'다음 12/15 07:33', k:'soon' },
+      { t:'퀴즈 당첨 확인', d:'12/13에 대신 응모한 공공기관 퀴즈 5건(7회) 결과 확인', tag:'12/23 · 12/24 · 12/31', k:'soon' }
+    ]},
+    { icon:'✅', title:'오늘 끝낸 일', open:true, items:[
+      { t:'밀린 게시물 4건 발행', d:'메타 장애 풀린 틈에 뇌에 밥주기 인스타 + 스레드 4타래, 기록템 4, 오메가3, 12월 트렌드 4건 전부 올림', tag:'완료', k:'ok' },
+      { t:'잘 산 템 채널 세팅', d:'스레드·인스타 개설, 리틀리(litt.ly/jalsan.tem)에 제휴 링크 12종 등록', tag:'완료', k:'ok' },
+      { t:'유튜브 쇼츠', d:'내일을 연구합니다 3D 쇼츠 6편 + Little Bear Songs 영어동요 2편 업로드', tag:'완료', k:'ok' },
+      { t:'가계부 정리', d:'카카오뱅크 302건 + iM뱅크 999건 = 1,301건 반영, 25일 월급날 주기로 정리', tag:'완료', k:'ok' }
+    ]},
+    { icon:'⏳', title:'사장님 결정 기다리는 중', open:true, items:[
+      { t:'트렌드 블로그 2~4편', d:'가습기 편은 전달 완료. 어뮤즈 쿠션·에스트라, 아누아 PDRN·레티날, 탄소매트 원고 준비됨', tag:'복붙 대기', k:'wait' },
+      { t:'12/14 오늘의 뉴스 카드뉴스', d:'5장 완성. 올릴지 정해 주시면 바로 게시', tag:'대기', k:'wait' },
+      { t:'잘 산 템 익명성', d:'본계정(윰 🌸) 팔로우 해제하면 지인 추천이 사라져요', tag:'30초면 끝', k:'wait' },
+      { t:'기록템 AI 라벨', d:'인스타 게시물에 AI 생성 라벨 켤지 (이전 글은 꺼 둔 상태)', tag:'대기', k:'wait' }
+    ]},
+    { icon:'💸', title:'구독·고정비', open:false, items:[
+      { t:'퍼플렉시티 Pro', d:'해지 완료. 2027-01-01 만료까지 쓸 수 있고 추가 청구 없음', tag:'해지됨', k:'ok' },
+      { t:'Claude Pro', d:'12/13 새로 결제', tag:'월 $22', k:'soon' },
+      { t:'Google AI Pro', d:'5TB, 카카오페이 자동결제', tag:'월 29,000원', k:'soon' },
+      { t:'쿠팡 와우', d:'유지하기로 함', tag:'월 7,890원', k:'soon' }
+    ]}
+  ]
+};
+
+function $(id){ return document.getElementById(id); }
+function board(){
+  try {
+    const raw = localStorage.getItem('board');
+    if (raw){
+      const b = JSON.parse(raw);
+      if (b && Array.isArray(b.sections) && b.sections.length) return b;
+    }
+  } catch(e){}
+  return DEFAULT_BOARD;
+}
+
+function render(){
+  const b = board();
+  const now = new Date();
+  const days = ['일','월','화','수','목','금','토'];
+  $('when').textContent = now.getFullYear() + '.' + (now.getMonth()+1) + '.' + now.getDate() + ' ' + days[now.getDay()];
+  $('say').innerHTML = '<b>깡윰이</b> · ' + (b.say || '');
+
+  const stats = $('stats');
+  stats.innerHTML = '';
+  (b.stats || []).forEach(function(s){
+    const d = document.createElement('div');
+    d.className = 'stat';
+    d.innerHTML = '<span class="si"></span><span class="sv"></span><span class="sl"></span>';
+    d.querySelector('.si').textContent = s.i || '·';
+    d.querySelector('.sv').textContent = s.v || '';
+    d.querySelector('.sl').textContent = s.l || '';
+    stats.appendChild(d);
+  });
+
+  const main = $('board');
+  main.innerHTML = '';
+  b.sections.forEach(function(sec){
+    const card = document.createElement('section');
+    card.className = 'sec' + (sec.open === false ? ' closed' : '');
+
+    const h = document.createElement('button');
+    h.className = 'sec-h';
+    h.innerHTML = '<span class="si"></span><b></b><span class="cnt"></span><span class="cv">▾</span>';
+    h.querySelector('.si').textContent = sec.icon || '•';
+    h.querySelector('b').textContent = sec.title || '';
+    h.querySelector('.cnt').textContent = (sec.items || []).length;
+    h.onclick = function(){ card.classList.toggle('closed'); };
+
+    const box = document.createElement('div');
+    box.className = 'items';
+    (sec.items || []).forEach(function(it){
+      const row = document.createElement('div');
+      row.className = 'it';
+      const top = document.createElement('div');
+      top.className = 'it-top';
+      const t = document.createElement('div');
+      t.className = 'it-t';
+      t.textContent = it.t || '';
+      top.appendChild(t);
+      if (it.tag){
+        const tag = document.createElement('span');
+        tag.className = 'tag ' + (it.k || 'soon');
+        tag.textContent = it.tag;
+        top.appendChild(tag);
+      }
+      row.appendChild(top);
+      if (it.d){
+        const d = document.createElement('div');
+        d.className = 'it-d';
+        d.textContent = it.d;
+        row.appendChild(d);
+      }
+      box.appendChild(row);
+    });
+
+    card.appendChild(h);
+    card.appendChild(box);
+    main.appendChild(card);
+  });
+
+  $('foot').innerHTML = b.note ? ('<b>알아서 챙깁니다.</b><br>' + b.note + '<br>궁금한 건 채팅으로 바로 물어보세요.') : '';
+}
+
+render();
+</script>
+</body>
+</html>

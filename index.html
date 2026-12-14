@@ -258,6 +258,12 @@
 
 <button class="fab" id="addBtn">+ 내역 추가</button>
 
+<div class="sheet" id="listSheet">
+  <div class="sheet-top"><h3 id="listSheetTitle">분류</h3><button class="x" id="listSheetClose">✕</button></div>
+  <div class="sp-head" id="listSheetHead"></div>
+  <div class="sp-list" id="listSheetBody" style="max-height:62vh"></div>
+</div>
+
 <div class="scrim" id="scrim"></div>
 
 <div class="sheet" id="txSheet">
@@ -637,8 +643,7 @@ function attachCat(el, cat){
   el.addEventListener('click', function(){
     if (fired){ fired = false; return; }
     if (manage){ openCat(cat); return; }
-    filter = (filter === cat.name) ? null : cat.name;
-    render();
+    openCatList(cat);
   });
 }
 
@@ -697,7 +702,33 @@ function closeSheets(){
   $('scrim').classList.remove('on');
   $('txSheet').classList.remove('on');
   $('catSheet').classList.remove('on');
+  $('listSheet').classList.remove('on');
 }
+function openCatList(cat){
+  const rows = TXS.filter(function(t){ return inP(t.date) && matchBank(t) && t.cat === cat.name; });
+  const total = rows.reduce(function(a,t){ return a + t.amount; }, 0);
+  $('listSheetTitle').textContent = cat.icon + ' ' + cat.name;
+  $('listSheetHead').innerHTML = rows.length + '건 · 합계 <b>' + fmt(total) + '</b>원';
+  const box = $('listSheetBody');
+  box.innerHTML = '';
+  if (!rows.length){
+    box.innerHTML = '<div class="empty" style="padding:24px 14px">이 주기에는 내역이 없어요.</div>';
+  } else {
+    rows.forEach(function(t){
+      const r = document.createElement('button');
+      r.className = 'prow';
+      r.innerHTML = '<span class="ptag"></span><span class="pmemo"></span><span class="pdate"></span><span class="pamt' + (t.type === 'inc' ? ' inc' : '') + '"></span>';
+      r.querySelector('.ptag').textContent = t.card || t.cat;
+      r.querySelector('.pmemo').textContent = t.memo || t.cat;
+      r.querySelector('.pdate').textContent = t.date.slice(5);
+      r.querySelector('.pamt').textContent = (t.type === 'inc' ? '+' : (t.type === 'xfer' ? '' : '-')) + fmt(t.amount);
+      r.onclick = function(){ closeSheets(); setTimeout(function(){ openTx(t); }, 180); };
+      box.appendChild(r);
+    });
+  }
+  openSheet('listSheet');
+}
+$('listSheetClose').onclick = closeSheets;
 $('scrim').onclick = closeSheets;
 $('txClose').onclick = closeSheets;
 $('catClose').onclick = closeSheets;
@@ -865,6 +896,10 @@ Array.prototype.forEach.call(document.querySelectorAll('.cell'), function(c){
     const k = c.getAttribute('data-k');
     sumOpen = (sumOpen === k) ? null : k;
     render();
+    if (sumOpen){
+      const panel = $('sumpanel');
+      if (panel && panel.scrollIntoView) panel.scrollIntoView({behavior:'smooth', block:'nearest'});
+    }
   };
 });
 $('addBtn').onclick = function(){ openTx(null); };

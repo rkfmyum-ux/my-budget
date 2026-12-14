@@ -24,6 +24,9 @@
     --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace;
   }
   @media (prefers-color-scheme: dark){
+    body{background:
+      radial-gradient(110% 46% at 50% -8%, rgba(70,54,34,.55), transparent 62%),
+      linear-gradient(180deg,#1A1712 0%,#151310 55%,#100F0C 100%);}
     :root{ --bg:#14130F; --card:#1D1F1B; --ink:#F2EFE8; --muted:#9AA79F; --line:#2C302A;
       --pine:#6FBFA0; --pine2:#8ED3B8; --berry:#E38A98; --gold:#D9B65E;
       --ice:#16272C; --iceink:#7FC4D8; --frost:#1B2030; --frostink:#9DA8DE;
@@ -35,10 +38,9 @@
   body{
     color:var(--ink);
     background:
-      radial-gradient(120% 52% at 50% -14%, rgba(194,69,90,.10), transparent 62%),
-      radial-gradient(80% 44% at 100% 4%, rgba(201,162,63,.16), transparent 60%),
-      radial-gradient(90% 50% at 0% 16%, rgba(31,92,74,.10), transparent 58%),
-      var(--bg);
+      radial-gradient(110% 46% at 50% -8%, rgba(255,236,206,.9), transparent 62%),
+      radial-gradient(70% 40% at 100% 0%, rgba(201,162,63,.20), transparent 60%),
+      linear-gradient(180deg,#FBF1E2 0%,#F6E6D2 42%,#EFDAC1 100%);
     background-attachment:fixed;
     font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;
     font-size:15px;line-height:1.45;padding:16px 16px calc(112px + env(safe-area-inset-bottom));
@@ -46,8 +48,11 @@
   }
   html[data-wide] body{max-width:620px;margin:0 auto}
   body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-    background-image:radial-gradient(var(--snow) 1.3px, transparent 1.7px);
-    background-size:64px 64px;opacity:.45}
+    background-image:
+      radial-gradient(var(--snow) 1.2px, transparent 1.6px),
+      repeating-linear-gradient(90deg, rgba(176,136,92,.09) 0 2px, transparent 2px 30px);
+    background-size:64px 64px, auto;
+    opacity:.55}
   body>*{position:relative;z-index:1}
   button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 
